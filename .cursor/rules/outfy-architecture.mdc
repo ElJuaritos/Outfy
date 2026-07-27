@@ -1,0 +1,36 @@
+---
+description: Arquitectura feature-first — app orquesta, features contienen la lógica
+alwaysApply: true
+---
+
+# Outfy — Arquitectura feature-first
+
+## Separación de capas
+
+| Carpeta | Responsabilidad |
+|---------|-----------------|
+| `app/` | Rutas, layouts y navegación (Expo Router). **Solo orquesta**: compone UI y llama hooks/servicios. |
+| `features/<dominio>/` | Lógica de negocio del dominio: `services/`, `hooks/`, `types.ts`, `constants.ts`. |
+| `components/` | UI reutilizable **sin** lógica de dominio. |
+| `lib/` | Infraestructura compartida (Supabase client, theme). |
+| `stores/` | Estado global con Zustand. |
+
+## Reglas
+
+- **Prohibido** poner lógica de negocio, fetch a APIs o reglas de dominio directamente en pantallas de `app/`.
+- Las pantallas importan desde `features/<dominio>/hooks` o `features/<dominio>/services`.
+- Cada feature nueva sigue la subestructura: `services/`, `hooks/`, `types.ts`, `constants.ts`.
+- Estilos con NativeWind y paleta de `lib/theme/colors.ts`.
+
+## Ejemplo
+
+```tsx
+// ✅ app/(app)/wardrobe/index.tsx — solo orquesta
+export default function WardrobeScreen() {
+  const { garments, isLoading } = useGarments();
+  return <GarmentList items={garments} loading={isLoading} />;
+}
+
+// ✅ features/wardrobe/hooks/use-garments.ts — lógica aquí
+// ❌ app/(app)/wardrobe/index.tsx con supabase.from('garments').select(...)
+```

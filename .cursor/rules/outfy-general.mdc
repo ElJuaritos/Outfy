@@ -1,0 +1,24 @@
+---
+description: Idioma, alcance mobile-only y límite de tamaño de archivos
+alwaysApply: true
+---
+
+# Outfy — General
+
+## Idioma
+
+- Responder al usuario **siempre en español**.
+- Comentarios, docstrings y descripciones de PR/commits del agente **en español**.
+- Nombres de código (variables, funciones, tipos) en **inglés**, salvo copy de UI visible al usuario.
+
+## Solo mobile (Expo)
+
+- Este proyecto es **únicamente app móvil** con Expo + React Native.
+- **No** sugerir ni generar código de Next.js, React DOM, SSR, API Routes web ni patrones de web app.
+- **No** proponer monorepo web/mobile ni carpetas `web/` salvo que el usuario lo pida explícitamente.
+- UI con React Native (`View`, `Text`, `Pressable`, etc.) y NativeWind (`className`).
+
+## Tamaño de archivos
+
+- **Máximo 500 líneas por archivo.** Si un archivo crece más, dividirlo en subcomponentes, hooks o servicios más pequeños.
+- Preferir archivos de ~150–300 líneas; la división debe ser por responsabilidad clara.

@@ -1,0 +1,54 @@
+---
+description: Secretos en Edge Functions, sin keys en cliente, RLS obligatorio
+alwaysApply: true
+---
+
+# Outfy — Seguridad y Supabase
+
+## Secretos nunca en el cliente
+
+- **Nunca** exponer en código mobile ni en variables `EXPO_PUBLIC_*`:
+  - `service_role` de Supabase
+  - API keys de Anthropic u otros LLM
+  - Cualquier secreto de terceros
+- El cliente solo usa `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+- Toda operación sensible (IA, pagos, elevación de permisos, batch writes) va en **`supabase/functions/`** (Edge Functions).
+
+## Flujo correcto
+
+```
+App (anon key) → Edge Function (service_role / Anthropic key) → Supabase / API externa
+```
+
+```typescript
+// ❌ MAL — en app o features/
+const anthropic = new Anthropic({ apiKey: process.env.EXPO_PUBLIC_ANTHROPIC_KEY });
+
+// ✅ BIEN — Edge Function supabase/functions/generate-outfit/index.ts
+// La app invoca: supabase.functions.invoke('generate-outfit', { body: { ... } })
+```
+
+## Row Level Security (RLS)
+
+- **Toda tabla** en `supabase/migrations/` debe tener **RLS habilitado**.
+- Políticas basadas en **`auth.uid() = user_id`** (o columna equivalente de propietario).
+- No crear tablas sin políticas `SELECT`, `INSERT`, `UPDATE` y `DELETE` acordes al dominio.
+- Revisar que ningún servicio del cliente asuma acceso cross-user.
+
+## Supabase — proyecto Outfy
+
+- **Usar solo el MCP `user-supabase_outfy`** (ref: `eprfaagxbrnnztuahveg`).
+- **No** usar otros servidores Supabase del workspace (`habannas`, `texo`, `supabase2`).
+- Migraciones en `supabase/migrations/`; aplicar con MCP `apply_migration` en `user-supabase_outfy`.
+- Ver `docs/supabase.md` para URL, env vars y operaciones MCP.
+
+## Migraciones — plantilla RLS
+
+```sql
+ALTER TABLE public.mi_tabla ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users read own rows"
+  ON public.mi_tabla FOR SELECT
+  USING (auth.uid() = user_id);
+-- Repetir INSERT, UPDATE, DELETE según corresponda
+```

@@ -1,0 +1,8 @@
+# Sync Rules legacy (alternativa si la instancia no usa edition 3)
+bucket_definitions:
+  user_wardrobe:
+    parameters: SELECT request.user_id() AS user_id
+    data:
+      - SELECT * FROM garments WHERE user_id = bucket.user_id
+      - SELECT * FROM outfits WHERE user_id = bucket.user_id
+      - SELECT * FROM outfit_feedback WHERE user_id = bucket.user_id
