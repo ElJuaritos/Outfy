@@ -5,7 +5,13 @@ export type PickedImage = {
   mimeType?: string;
 };
 
-/** Solicita permisos de cámara y galería. */
+/** Solicita permiso de galería únicamente. */
+export async function ensureGalleryPermission(): Promise<boolean> {
+  const library = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  return library.granted;
+}
+
+/** @deprecated Usar ensureGalleryPermission o camera-permission-service. */
 export async function ensureMediaPermissions(): Promise<boolean> {
   const camera = await ImagePicker.requestCameraPermissionsAsync();
   const library = await ImagePicker.requestMediaLibraryPermissionsAsync();

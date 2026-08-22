@@ -25,7 +25,10 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.outfy.app",
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png",
@@ -33,11 +36,26 @@
     },
     "plugins": [
       "expo-router",
+      "expo-dev-client",
       [
         "expo-image-picker",
         {
           "photosPermission": "Outfy necesita acceso a tus fotos para agregar prendas al clóset.",
           "cameraPermission": "Outfy necesita la cámara para fotografiar prendas."
+        }
+      ],
+      "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Outfy usa tu ubicación para mostrar el clima actual y contextualizar tus outfits."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Outfy necesita la cámara para fotografiar prendas.",
+          "recordAudioAndroid": false
         }
       ]
     ],
@@ -46,6 +64,13 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "cee81eb2-d3fb-4bd2-afaf-9d74b24d823b"
+      }
+    },
+    "owner": "albertoj09"
   }
 }

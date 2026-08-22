@@ -16,12 +16,12 @@ export function GarmentCard({ garment, onPress }: GarmentCardProps) {
       className="mb-3 flex-1 overflow-hidden rounded-2xl border border-sand bg-white"
       style={{ marginHorizontal: 4 }}
     >
-      <View className="aspect-[3/4] w-full bg-cream">
+      <View className="aspect-[3/4] w-full bg-cream" style={{ width: "100%" }}>
         {garment.imageUrl ? (
           <Image
             source={{ uri: garment.imageUrl }}
             contentFit="cover"
-            className="h-full w-full"
+            style={{ width: "100%", height: "100%" }}
             transition={200}
           />
         ) : (

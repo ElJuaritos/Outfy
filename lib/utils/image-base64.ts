@@ -12,5 +12,9 @@ export async function readImageAsBase64(
     encoding: EncodingType.Base64,
   });
 
+  if (!base64?.trim()) {
+    throw new Error("La imagen no se pudo leer o está corrupta.");
+  }
+
   return { base64, mediaType: mimeType };
 }

@@ -19,6 +19,7 @@ export type Database = {
           colores: string[];
           temporada: string | null;
           estilo: string | null;
+          fit: "skinny" | "normal" | "oversize" | null;
           created_at: string;
         };
         Insert: {
@@ -29,6 +30,7 @@ export type Database = {
           colores?: string[];
           temporada?: string | null;
           estilo?: string | null;
+          fit?: "skinny" | "normal" | "oversize" | null;
           created_at?: string;
         };
         Update: {
@@ -39,6 +41,7 @@ export type Database = {
           colores?: string[];
           temporada?: string | null;
           estilo?: string | null;
+          fit?: "skinny" | "normal" | "oversize" | null;
           created_at?: string;
         };
         Relationships: [];
@@ -91,6 +94,36 @@ export type Database = {
           user_id?: string;
           liked?: boolean;
           created_at?: string;
+        };
+        Relationships: [];
+      };
+      profiles: {
+        Row: {
+          id: string;
+          genero: "mujer" | "hombre" | null;
+          estilos: string[];
+          tonos_favoritos: string[];
+          talla: "XS" | "S" | "M" | "L" | "XL" | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id: string;
+          genero?: "mujer" | "hombre" | null;
+          estilos?: string[];
+          tonos_favoritos?: string[];
+          talla?: "XS" | "S" | "M" | "L" | "XL" | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          genero?: "mujer" | "hombre" | null;
+          estilos?: string[];
+          tonos_favoritos?: string[];
+          talla?: "XS" | "S" | "M" | "L" | "XL" | null;
+          created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };

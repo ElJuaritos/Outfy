@@ -1,9 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 import {
-  callAnthropicMessages,
-  parseJsonFromClaude,
-} from "../_shared/anthropic.ts";
+  callGeminiGenerateContent,
+  parseJsonFromModel,
+} from "../_shared/gemini.ts";
 import { corsHeaders, errorResponse, jsonResponse } from "../_shared/cors.ts";
 
 type ClassifyRequest = {
@@ -35,7 +35,7 @@ function validateClassifyResponse(value: unknown): ClassifyResponse {
 
   for (const field of fields) {
     if (typeof record[field] !== "string" || !record[field].trim()) {
-      throw new Error(`Campo "${field}" inválido en respuesta de Claude`);
+      throw new Error(`Campo "${field}" inválido en respuesta de Gemini`);
     }
   }
 
@@ -66,27 +66,20 @@ Deno.serve(async (req: Request) => {
 
     const mediaType = body.mediaType ?? "image/jpeg";
 
-    const rawText = await callAnthropicMessages(
+    const rawText = await callGeminiGenerateContent(
       [
         {
-          role: "user",
-          content: [
-            {
-              type: "image",
-              source: {
-                type: "base64",
-                media_type: mediaType,
-                data: imagenBase64,
-              },
-            },
-            { type: "text", text: CLASSIFY_PROMPT },
-          ],
+          inline_data: {
+            mime_type: mediaType,
+            data: imagenBase64,
+          },
         },
+        { text: CLASSIFY_PROMPT },
       ],
-      { maxTokens: 512 },
+      { maxTokens: 512, model: "gemini-3.6-flash" },
     );
 
-    const parsed = parseJsonFromClaude<unknown>(rawText);
+    const parsed = parseJsonFromModel<unknown>(rawText);
     const result = validateClassifyResponse(parsed);
 
     return jsonResponse(result);

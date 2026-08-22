@@ -1,4 +1,6 @@
-/** Mapea fila SQLite local a tipo de dominio Garment. */
+import type { GarmentFit } from "../types";
+
+/** Mapea fila Supabase/SQLite a tipo de dominio Garment. */
 export function mapGarmentRow(row: Record<string, unknown>) {
   return {
     id: String(row.id),
@@ -8,6 +10,7 @@ export function mapGarmentRow(row: Record<string, unknown>) {
     colores: parseColores(row.colores),
     temporada: row.temporada ? String(row.temporada) : undefined,
     estilo: row.estilo ? String(row.estilo) : undefined,
+    fit: row.fit ? (String(row.fit) as GarmentFit) : undefined,
     createdAt: String(row.created_at ?? ""),
   };
 }

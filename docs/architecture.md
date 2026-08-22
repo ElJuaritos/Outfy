@@ -4,6 +4,8 @@
 
 Outfy es una app **solo mobile** (Expo + React Native) organizada en **capas feature-first**. La UI y la navegación viven en `app/`; la lógica de negocio en `features/`; la infraestructura compartida en `lib/`.
 
+Alcance: **círculo cerrado** (fundador + uno o dos amigos). Cada usuario tiene su propio clóset aislado por RLS.
+
 ```mermaid
 flowchart TB
   subgraph mobile [App móvil — Expo]
@@ -20,11 +22,9 @@ flowchart TB
   subgraph backend [Backend]
     Supabase[(Supabase — Postgres + Auth + Storage)]
     Edge[Edge Functions — IA y secretos]
-    PowerSync[PowerSync — sync offline]
   end
 
-  Features --> PowerSync
-  PowerSync --> Supabase
+  Features --> Supabase
   Features --> Edge
   Edge --> Supabase
 ```
@@ -35,14 +35,13 @@ flowchart TB
 outfy/
 ├── app/                      # Rutas Expo Router — solo UI y navegación
 │   ├── (auth)/               # Login, registro, recuperación
-│   └── (app)/                # Pantallas autenticadas
+│   └── (tabs)/               # Pantallas autenticadas
 ├── features/                 # Lógica de negocio por dominio
 │   ├── auth/
 │   ├── wardrobe/             # CRUD clóset
 │   ├── outfit-generator/     # Combinaciones con IA
 │   ├── vision/               # Clasificación desde foto
-│   ├── weather/              # Contexto climático
-│   └── subscription/         # Reservado para monetización futura
+│   └── weather/              # Contexto climático
 ├── components/               # UI sin lógica de dominio
 │   ├── closet/
 │   ├── outfit/
@@ -61,7 +60,7 @@ Cada feature incluye:
 
 ```
 features/<dominio>/
-├── services/     # Llamadas a APIs, Supabase, PowerSync
+├── services/     # Llamadas a APIs y Supabase
 ├── hooks/        # Lógica reactiva del dominio
 ├── types.ts      # Tipos del dominio
 └── constants.ts  # Constantes y enums
@@ -85,44 +84,38 @@ features/<dominio>/
 | `outfit-generator` | Generación de outfits con IA + contexto |
 | `vision` | Clasificación de prendas desde cámara/galería |
 | `weather` | Clima actual para contextualizar outfits |
-| `subscription` | Placeholder para planes futuros |
 
 Flujo típico de una pantalla:
 
 ```
-app/(app)/outfit/index.tsx
+app/(tabs)/generate.tsx
   → useGenerateOutfit()          [features/outfit-generator/hooks]
     → outfitService.generate()   [features/outfit-generator/services]
       → supabase.functions.invoke('generate-outfit')
-      → PowerSync / Supabase para leer prendas
+      → supabase.from('garments') para leer prendas
 ```
 
-### 3. Datos — Supabase + PowerSync
+### 3. Datos — Supabase (online-only)
 
-**Supabase** es la fuente de verdad en la nube:
+**Supabase** es la fuente de verdad:
 
-- **Postgres** — tablas con RLS por `user_id`
-- **Auth** — identidad del usuario
+- **Postgres** — tablas con RLS por `user_id` (cada amigo ve solo sus datos)
+- **Auth** — email/password, registro abierto al círculo cerrado
 - **Storage** — fotos de prendas
-- **Edge Functions** — operaciones con secretos (Anthropic, `service_role`)
+- **Edge Functions** — operaciones con secretos (Gemini, `service_role`)
+- **React Query** — caché en memoria en el cliente
 
-**PowerSync** sincroniza datos entre Supabase y SQLite local en el dispositivo:
-
-- Lecturas y escrituras offline-first en el clóset y outfits.
-- Resolución de conflictos y sync en background cuando hay red.
-- El cliente mobile **nunca** usa `service_role`; solo `anon key` + JWT del usuario.
+El cliente mobile **nunca** usa `service_role`; solo `anon key` + JWT del usuario.
 
 ```mermaid
 sequenceDiagram
   participant UI as Pantalla app/
   participant Hook as Feature hook
-  participant PS as PowerSync
   participant SB as Supabase
   participant EF as Edge Function
 
   UI->>Hook: Acción del usuario
-  Hook->>PS: Leer/escribir datos locales
-  PS-->>SB: Sync bidireccional
+  Hook->>SB: Leer/escribir datos
   Hook->>EF: Generar outfit (IA)
   EF->>SB: Consulta con service_role
   EF-->>Hook: Outfit generado
@@ -137,10 +130,10 @@ sequenceDiagram
 | Navegación | Expo Router |
 | Estilos | NativeWind (Tailwind 3.3) |
 | Estado global | Zustand |
+| Datos remotos | Supabase + React Query |
 | Backend | Supabase (Postgres, Auth, Storage, Edge Functions) |
-| Sync offline | PowerSync |
-| IA | Anthropic (vía Edge Functions, no en cliente) |
-| Builds | EAS (canales preview / staging / production) |
+| IA | Gemini (vía Edge Functions, no en cliente) |
+| Builds | EAS (`development` + `personal`, distribución interna) |
 
 ## Reglas arquitectónicas
 
@@ -153,5 +146,5 @@ sequenceDiagram
 ## Referencias
 
 - [product.md](./product.md) — visión y MVP
-- [database.md](./database.md) — esquema Supabase (en construcción)
-- [business.md](./business.md) — estado del negocio y monetización
+- [database.md](./database.md) — esquema Supabase
+- [business.md](./business.md) — alcance del proyecto

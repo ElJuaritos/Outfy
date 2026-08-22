@@ -24,3 +24,6 @@ export type HoraOption = (typeof HORA_OPTIONS)[number];
 export const OUTFIT_GENERATION_TIMEOUT_MS = 30_000;
 
 export const MIN_GARMENTS_TO_GENERATE = 2;
+
+/** Cuántos feedbacks recientes enviar al prompt de generación. */
+export const FEEDBACK_HISTORY_LIMIT = 10;

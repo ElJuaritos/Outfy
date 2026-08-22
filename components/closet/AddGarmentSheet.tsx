@@ -10,28 +10,34 @@ import {
   View,
 } from "react-native";
 
+import { FitChipSelector } from "@/components/closet/FitChipSelector";
 import type { GarmentDraft } from "@/features/wardrobe/hooks/use-add-garment";
+import type { GarmentFit } from "@/features/wardrobe/types";
 
 type AddGarmentSheetProps = {
   visible: boolean;
   draft: GarmentDraft | null;
   isBusy?: boolean;
   classifyFailed?: boolean;
+  classificationError?: string | null;
   error?: string | null;
   onChange: (patch: Partial<GarmentDraft>) => void;
   onSave: () => void;
+  onRetryClassification?: () => void;
   onCancel: () => void;
 };
 
-/** Modal de revisión/edición antes de guardar la prenda en PowerSync. */
+/** Modal de revisión/edición antes de guardar la prenda en Supabase. */
 export function AddGarmentSheet({
   visible,
   draft,
   isBusy,
   classifyFailed,
+  classificationError,
   error,
   onChange,
   onSave,
+  onRetryClassification,
   onCancel,
 }: AddGarmentSheetProps) {
   if (!draft) return null;
@@ -47,9 +53,31 @@ export function AddGarmentSheet({
           <Text className="mb-1 text-xl font-semibold text-camel">Nueva prenda</Text>
           <Text className="mb-4 text-sm text-taupe">
             {classifyFailed
-              ? "Completa los datos manualmente."
+              ? "No pudimos detectar todos los datos. Complétalos manualmente o reintenta la clasificación."
               : "Revisa y confirma los datos detectados."}
           </Text>
+
+          {classifyFailed ? (
+            <View className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+              <Text className="text-sm font-medium text-amber-800">
+                Clasificación automática fallida
+              </Text>
+              {classificationError ? (
+                <Text className="mt-1 text-sm text-amber-700">{classificationError}</Text>
+              ) : null}
+              {onRetryClassification ? (
+                <Pressable
+                  onPress={onRetryClassification}
+                  disabled={isBusy}
+                  className="mt-3 items-center rounded-lg border border-amber-300 bg-white py-2.5"
+                >
+                  <Text className="text-sm font-medium text-camel">
+                    Reintentar clasificación
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
 
           <ScrollView showsVerticalScrollIndicator={false}>
             <View className="mb-4 overflow-hidden rounded-2xl border border-sand bg-white">
@@ -107,8 +135,23 @@ export function AddGarmentSheet({
               />
             </Field>
 
+            <Field label="Corte">
+              <FitChipSelector
+                value={(draft.fit as GarmentFit | undefined) ?? "normal"}
+                onChange={(fit) => onChange({ fit })}
+              />
+            </Field>
+
             {error ? (
-              <Text className="mt-2 text-sm text-red-600">{error}</Text>
+              <View className="mt-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                <Text className="text-sm font-medium text-red-700">
+                  No se pudo guardar la prenda
+                </Text>
+                <Text className="mt-1 text-sm text-red-600">{error}</Text>
+                <Text className="mt-2 text-xs text-red-600">
+                  Toca Guardar de nuevo para reintentar.
+                </Text>
+              </View>
             ) : null}
           </ScrollView>
 

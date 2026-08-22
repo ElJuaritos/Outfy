@@ -7,22 +7,11 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "channel": "development"
+      "environment": "development"
     },
-    "preview": {
+    "personal": {
       "distribution": "internal",
-      "channel": "preview"
-    },
-    "staging": {
-      "distribution": "internal",
-      "channel": "staging"
-    },
-    "production": {
-      "autoIncrement": true,
-      "channel": "production"
+      "channel": "personal"
     }
-  },
-  "submit": {
-    "production": {}
   }
 }

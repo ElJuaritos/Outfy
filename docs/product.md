@@ -2,7 +2,7 @@
 
 ## Qué es Outfy
 
-Outfy es una app móvil de outfits con inteligencia artificial. Ayuda a las personas a sacar partido a su guardarropa creando combinaciones personalizadas a partir de las prendas que ya tienen, con contexto de clima, ocasión y hora del día.
+Outfy es una app móvil de outfits con inteligencia artificial. Ayuda a sacar partido al guardarropa creando combinaciones personalizadas a partir de las prendas que ya tienes, con contexto de clima, ocasión y hora del día.
 
 No es un catálogo de moda genérico: Outfy conoce **tu** clóset y propone looks concretos que puedes usar hoy.
 
@@ -14,14 +14,14 @@ Outfy resuelve la **falta de inspiración de moda personalizada**: traduce un gu
 
 ## Usuario objetivo
 
-Personas que:
+Personas del **círculo cerrado** del proyecto (fundador + uno o dos amigos) que:
 
 - Quieren vestirse mejor sin invertir horas pensando qué combinar.
 - Tienen prendas que les gustan pero no saben cómo armar looks con ellas.
-- Buscan recomendaciones prácticas según el clima, la ocasión (trabajo, casual, cita, etc.) y la hora.
+- Buscan recomendaciones prácticas según el clima, la ocasión y la hora.
 - Valoran una experiencia mobile-first, rápida y visual.
 
-En la fase MVP, el foco inicial es **uso personal** (founder / early adopter); la validación con más usuarios viene después.
+No hay plan de abrir la app a público general ni de validar con usuarios externos masivos.
 
 ## Diferenciador
 
@@ -30,27 +30,27 @@ Outfy no es un marketplace. **No vende ropa dentro de la app.**
 Su valor está en:
 
 1. **Combinar lo que ya tienes** — el clóset personal es la base de cada outfit.
-2. **Sugerir qué comprar fuera de la app** — cuando hace falta una prenda nueva, Outfy puede recomendar tipos de piezas que **combinen con tu guardarropa actual** (por ejemplo: “un blazer camel cerraría estos looks”). La compra ocurre en tiendas o sitios externos; Outfy orienta la decisión, no cierra la transacción.
-
-Eso lo distingue de apps de e-commerce y de feeds de inspiración desconectados del armario real del usuario.
+2. **Sugerir qué comprar fuera de la app** — cuando hace falta una prenda nueva, Outfy puede recomendar tipos de piezas que **combinen con tu guardarropa actual**. La compra ocurre en tiendas o sitios externos; Outfy orienta la decisión, no cierra la transacción.
 
 ## Features del MVP
 
 | Feature | Descripción |
 |---------|-------------|
-| **Clóset personal** | Registrar y organizar prendas propias (foto, categoría, metadatos básicos). Base de datos visual del guardarropa. |
-| **Generación de outfits con IA** | Crear combinaciones a partir del clóset, considerando **clima**, **ocasión** y **hora** del día. |
-| **Feedback like / dislike** | El usuario califica propuestas para mejorar recomendaciones futuras y refinar el gusto personal. |
+| **Clóset personal** | Registrar y organizar prendas propias (foto, categoría, metadatos básicos). |
+| **Generación de outfits con IA** | Crear combinaciones a partir del clóset, considerando **clima**, **ocasión** y **hora**. |
+| **Feedback like / dislike** | Calificar propuestas para mejorar recomendaciones futuras. |
+| **Perfil y preferencias** | Género, talla, estilos — personalizan la generación. |
 
-### Fuera del MVP (referencia)
+### Fuera de alcance
 
 - Marketplace o checkout in-app.
 - Red social / feed público de outfits.
-- Monetización (planes de pago, suscripciones) — aún no definida.
+- Monetización (planes de pago, suscripciones).
+- Publicación en App Store / Play Store.
 
 ## Principios de producto
 
-- **Mobile-only** — experiencia nativa en Expo; no hay versión web en este proyecto.
+- **Mobile-only** — experiencia nativa en Expo; no hay versión web.
 - **Tu clóset primero** — toda recomendación parte de prendas reales del usuario.
 - **Contexto real** — clima, ocasión y momento del día influyen en cada sugerencia.
-- **Compra informada, no in-app** — ayudar a decidir qué comprar fuera, no competir con retailers.
+- **Privacidad entre usuarios** — cada persona ve solo su propio clóset (RLS).

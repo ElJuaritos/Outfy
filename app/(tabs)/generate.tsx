@@ -7,11 +7,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { ChipSelector } from "@/components/outfit/ChipSelector";
+import { WeatherClimaField } from "@/components/outfit/WeatherClimaField";
+import { tabContentBottomPadding } from "@/components/layout/tab-bar-metrics";
 import {
-  CLIMA_OPTIONS,
   HORA_OPTIONS,
   MIN_GARMENTS_TO_GENERATE,
   OCASION_OPTIONS,
@@ -23,16 +24,26 @@ import { useGenerarOutfit } from "@/features/outfit-generator/hooks/use-generar-
 import { outfitService } from "@/features/outfit-generator/services/outfit-service";
 import type { ContextoOutfit } from "@/features/outfit-generator/types";
 import { useAllGarments } from "@/features/wardrobe/hooks/use-all-garments";
+import { useWeather } from "@/features/weather/hooks/use-weather";
+import type { WeatherSnapshot } from "@/features/weather/types";
+import { mapWeatherToClimaOption } from "@/features/weather/utils/weather-format";
+import { colors } from "@/lib/theme/colors";
 import { supabase } from "@/lib/supabase/client";
 import { useOutfitSessionStore } from "@/stores/outfitSessionStore";
 
 function buildContexto(
-  clima: ClimaOption,
+  climaOption: ClimaOption,
   ocasion: OcasionOption,
   hora: HoraOption,
+  weather: WeatherSnapshot | undefined,
+  isManualClima: boolean,
 ): ContextoOutfit {
   return {
-    clima: { condition: clima },
+    clima: {
+      condition: isManualClima ? climaOption : (weather?.condition ?? climaOption),
+      temperatureC: weather?.temperatureC,
+      location: weather?.location,
+    },
     ocasion,
     hora,
   };
@@ -43,21 +54,33 @@ export default function GenerateScreen() {
   const insets = useSafeAreaInsets();
   const { garments, isLoading: garmentsLoading, error: garmentsError } =
     useAllGarments();
+  const { weather, isLoading: weatherLoading, error: weatherError } = useWeather();
   const { generarOutfitAsync, isLoading, isError, error, reset } =
     useGenerarOutfit();
   const setSession = useOutfitSessionStore((s) => s.setSession);
 
-  const [clima, setClima] = useState<ClimaOption | null>(null);
+  const [isManualClima, setIsManualClima] = useState(false);
+  const [manualClima, setManualClima] = useState<ClimaOption | null>(null);
   const [ocasion, setOcasion] = useState<OcasionOption | null>(null);
   const [hora, setHora] = useState<HoraOption | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const contextComplete = Boolean(clima && ocasion && hora);
+  const autoClima = useMemo(
+    () => (weather ? mapWeatherToClimaOption(weather) : null),
+    [weather],
+  );
+
+  const effectiveClima = isManualClima ? manualClima : autoClima;
+
+  const climaReady = isManualClima ? Boolean(manualClima) : Boolean(weather);
+
+  const contextComplete = Boolean(climaReady && ocasion && hora && effectiveClima);
   const hasEnoughGarments = garments.length >= MIN_GARMENTS_TO_GENERATE;
-  const canGenerate = contextComplete && hasEnoughGarments && !isLoading;
+  const canGenerate =
+    contextComplete && hasEnoughGarments && !isLoading && Boolean(effectiveClima);
 
   const handleGenerate = useCallback(async () => {
-    if (!clima || !ocasion || !hora) return;
+    if (!effectiveClima || !ocasion || !hora) return;
 
     setSubmitError(null);
     reset();
@@ -70,7 +93,13 @@ export default function GenerateScreen() {
     }
 
     try {
-      const contexto = buildContexto(clima, ocasion, hora);
+      const contexto = buildContexto(
+        effectiveClima,
+        ocasion,
+        hora,
+        weather,
+        isManualClima,
+      );
       const result = await generarOutfitAsync({ prendas: garments, contexto });
 
       const { data: sessionData } = await supabase.auth.getSession();
@@ -100,9 +129,11 @@ export default function GenerateScreen() {
       setSubmitError(message);
     }
   }, [
-    clima,
+    effectiveClima,
     ocasion,
     hora,
+    weather,
+    isManualClima,
     hasEnoughGarments,
     garments,
     generarOutfitAsync,
@@ -114,15 +145,22 @@ export default function GenerateScreen() {
     submitError ?? (isError && error instanceof Error ? error.message : null);
 
   return (
-    <View className="flex-1 bg-ivory" style={{ paddingTop: insets.top }}>
+    <View
+      className="flex-1 bg-white"
+      style={{ backgroundColor: colors.white, paddingTop: insets.top }}
+    >
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-5 pb-10 pt-4"
+        contentContainerStyle={{
+          paddingHorizontal: 20,
+          paddingTop: 16,
+          paddingBottom: tabContentBottomPadding(insets.bottom),
+        }}
         showsVerticalScrollIndicator={false}
       >
         <Text className="text-2xl font-semibold text-camel">Generar outfit</Text>
         <Text className="mt-1 text-sm text-taupe">
-          Elige el contexto y la IA combinará prendas de tu clóset.
+          Cuéntanos el contexto de hoy y la IA combinará prendas de tu clóset.
         </Text>
 
         {garmentsError ? (
@@ -139,11 +177,18 @@ export default function GenerateScreen() {
         ) : null}
 
         <View className="mt-6">
-          <ChipSelector
-            label="Clima *"
-            options={CLIMA_OPTIONS}
-            value={clima}
-            onChange={setClima}
+          <WeatherClimaField
+            weather={weather}
+            isLoading={weatherLoading}
+            error={weatherError}
+            isManual={isManualClima}
+            manualValue={manualClima}
+            onEnableManual={() => setIsManualClima(true)}
+            onUseAuto={() => {
+              setIsManualClima(false);
+              setManualClima(null);
+            }}
+            onManualChange={setManualClima}
           />
           <ChipSelector
             label="Ocasión *"
@@ -161,7 +206,7 @@ export default function GenerateScreen() {
 
         {!contextComplete ? (
           <Text className="mb-4 text-xs text-taupe">
-            Selecciona clima, ocasión y hora para continuar.
+            Completa clima, ocasión y hora para continuar.
           </Text>
         ) : null}
 

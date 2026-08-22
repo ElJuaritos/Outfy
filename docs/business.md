@@ -2,68 +2,44 @@
 
 ## Estado actual
 
-Outfy está en fase **MVP para uso personal**. El objetivo inmediato es construir una herramienta que resuelva el problema del fundador: inspiración de moda personalizada a partir del propio clóset, con outfits generados por IA y contexto real (clima, ocasión, hora).
+Outfy es una herramienta de **círculo cerrado**: la usa el fundador y uno o dos amigos cercanos. No hay intención de escalar a público general, monetizar ni publicar en stores.
 
-La app aún no está orientada a escala comercial ni a un lanzamiento público amplio.
+El objetivo es resolver un problema personal concreto: inspiración de moda a partir del propio clóset, con outfits generados por IA y contexto real (clima, ocasión, hora).
 
-## Validación
+## Alcance
 
-| Fase | Estado |
-|------|--------|
-| MVP personal | **En curso** — uso diario por el creador del proyecto |
-| Validación con otras personas | **Pendiente** — se evaluará después de tener el MVP funcional |
-| Métricas de producto (retención, NPS, etc.) | **No iniciado** |
-
-### Criterios tentativos para abrir validación externa
-
-- Clóset personal usable (alta y organización de prendas).
-- Generación de outfits estable con feedback like/dislike.
-- Experiencia mobile fluida en Expo Go / build de preview.
-
-Estos criterios pueden ajustarse según aprendizajes del uso personal.
+| Aspecto | Decisión |
+|---------|----------|
+| Usuarios | Fundador + 1–2 amigos (registro abierto dentro del grupo) |
+| Distribución | Dev build / EAS internal — no App Store ni Play Store |
+| Monetización | No aplica — sin fines comerciales |
+| Escala | No planificada — alcance fijo indefinidamente |
 
 ## Monetización
 
-**No definida todavía.**
+**No aplica.** Proyecto de uso personal entre conocidos, sin modelo de negocio ni planes de pago.
 
-Posibles direcciones a explorar más adelante (sin compromiso):
-
-- Modelo freemium (límite de generaciones de outfits / prendas).
-- Suscripción premium (más contexto, historial, recomendaciones de compra).
-- Afiliados externos (links a retailers donde el usuario compra fuera de la app).
-
-Ninguna de estas opciones forma parte del MVP. La carpeta `features/subscription/` existe como placeholder arquitectónico.
-
-## Modelo de negocio — lo que Outfy **no** es
+## Modelo — lo que Outfy **no** es
 
 - **No es marketplace** — no hay checkout ni catálogo de venta in-app.
 - **No es red social de moda** — el foco es utilidad personal, no feed público.
-- **No compite con retailers** — ayuda a decidir qué comprar fuera, complementando tiendas existentes.
+- **No compite con retailers** — ayuda a decidir qué combinar o qué comprar fuera, complementando tiendas existentes.
+- **No es producto SaaS** — no hay onboarding masivo, métricas de retención ni go-to-market.
 
-## Roadmap de negocio (alto nivel)
+## Roadmap
 
-```mermaid
-flowchart LR
-  A[MVP personal] --> B[Validación con early users]
-  B --> C[Definir monetización]
-  C --> D[Escala y go-to-market]
-```
-
-1. **MVP personal** — validar que el producto resuelve el problema core.
-2. **Early users** — invitar a un grupo pequeño, recoger feedback cualitativo.
-3. **Monetización** — decidir modelo según uso real y disposición a pagar.
-4. **Escala** — solo si la validación confirma valor repetible.
+Sin roadmap de negocio. El foco es mejorar la experiencia para el grupo pequeño que ya usa la app: clóset, generación de outfits, feedback y perfil.
 
 ## Riesgos y supuestos
 
 | Supuesto | Riesgo si falla |
 |----------|-----------------|
-| La IA genera outfits útiles con un clóset pequeño | Baja percepción de valor en onboarding |
+| La IA genera outfits útiles con un clóset pequeño | Baja percepción de valor al empezar |
 | El contexto clima/ocasión mejora las sugerencias | Feature percibida como “nice to have” |
-| Los usuarios dan feedback like/dislike | Menos mejora iterativa del gusto personal |
-| La compra externa es suficiente (sin marketplace) | Usuarios esperan comprar in-app |
+| Cada usuario da feedback like/dislike | Menos mejora iterativa del gusto personal |
+| RLS aísla correctamente los clósets entre amigos | Un usuario podría ver datos de otro (crítico) |
 
 ## Referencias
 
-- [product.md](./product.md) — propuesta de valor y MVP
-- [architecture.md](./architecture.md) — stack y costos técnicos implícitos (IA, Supabase)
+- [product.md](./product.md) — propuesta de valor
+- [architecture.md](./architecture.md) — stack técnico

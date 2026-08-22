@@ -5,10 +5,10 @@
 | Documento | Contenido |
 |-----------|-----------|
 | [product.md](./product.md) | Qué es Outfy, problema, usuario, diferenciador, MVP |
-| [architecture.md](./architecture.md) | Estructura feature-first, flujo Expo Router → features → Supabase/PowerSync |
-| [database.md](./database.md) | Esquema Supabase (en construcción) |
+| [architecture.md](./architecture.md) | Estructura feature-first, flujo Expo Router → features → Supabase |
+| [database.md](./database.md) | Esquema Supabase, RLS y migraciones |
 | [supabase.md](./supabase.md) | Proyecto MCP `user-supabase_outfy`, env vars y auth |
-| [business.md](./business.md) | Estado del negocio, validación y monetización |
+| [business.md](./business.md) | Alcance círculo cerrado (sin monetización ni escala) |
 
 ## Desarrollo local
 
@@ -17,23 +17,23 @@ npm install
 npx expo start
 ```
 
-Escanea el QR con Expo Go (SDK 54).
+Para módulos nativos (cámara), usa un **dev build**:
+
+```bash
+npx eas build --profile development
+```
 
 ## EAS
 
-Perfiles configurados en `eas.json`:
+Perfiles en `eas.json` (distribución interna, sin stores):
 
-| Perfil       | Canal        |
-|--------------|--------------|
-| preview      | preview      |
-| staging      | staging      |
-| production   | production   |
-
-Antes del primer build, vincula el proyecto:
+| Perfil | Uso |
+|--------|-----|
+| `development` | Dev client con módulos nativos |
+| `personal` | Build interno para el círculo cerrado |
 
 ```bash
-npx eas init
-npx eas build --profile preview
+npx eas build --profile personal
 ```
 
 ## Variables de entorno

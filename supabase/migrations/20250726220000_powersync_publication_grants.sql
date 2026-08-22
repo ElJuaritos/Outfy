@@ -1,6 +1,8 @@
--- Grants Data API + publicación PowerSync para tablas del clóset
+-- Grants Data API para tablas del clóset (acceso directo authenticated + RLS).
 -- Proyecto: user-supabase_outfy
--- Nota: crear powersync_role manualmente (ver docs/supabase.md) antes de conectar PowerSync Cloud
+-- Nota histórica: esta migración también creó la publicación `powersync` (WAL) para un sync
+-- offline que nunca se activó. Eliminada en 20260730120000_drop_powersync_publication.sql.
+-- Los GRANTs siguen siendo necesarios para el modo online-only actual.
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.garments TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.outfits TO authenticated;

@@ -1,23 +1,38 @@
-import { Redirect, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AuthProvider } from "@/components/providers/AuthProvider";
+import { PasswordRecoveryListener } from "@/components/providers/PasswordRecoveryListener";
 import { QueryProvider } from "@/components/providers/QueryProvider";
-import { PowerSyncProvider } from "@/components/providers/PowerSyncProvider";
 import { colors } from "@/lib/theme/colors";
 
-/** Layout raíz: stack con tabs, onboarding, resultado y detalle. */
+import "../global.css";
+
+/** Layout raíz: providers, estilos globales y stack de navegación. */
 export default function RootLayout() {
   return (
-    <QueryProvider>
-      <PowerSyncProvider>
-        <StatusBar style="dark" />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.ivory },
-          }}
-        />
-      </PowerSyncProvider>
-    </QueryProvider>
+    <SafeAreaProvider>
+      <QueryProvider>
+        <AuthProvider>
+          <PasswordRecoveryListener />
+          <StatusBar style="dark" />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.white },
+            }}
+          >
+            <Stack.Screen
+              name="camera-capture"
+              options={{
+                presentation: "fullScreenModal",
+                animation: "slide_from_bottom",
+              }}
+            />
+          </Stack>
+        </AuthProvider>
+      </QueryProvider>
+    </SafeAreaProvider>
   );
 }

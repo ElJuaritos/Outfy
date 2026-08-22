@@ -1,37 +1,32 @@
-import { useQuery } from "@powersync/react-native";
-import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 
-import { supabase } from "@/lib/supabase/client";
+import { useSupabaseUserId } from "@/features/auth/hooks/use-supabase-user-id";
+import { queryKeys } from "@/lib/react-query/client";
 
+import { garmentService } from "../services/garment-service";
 import type { Garment } from "../types";
-import { mapGarmentRow } from "../utils/garment-mapper";
 
 /** Todas las prendas del clóset sin filtros de UI — para generación de outfits. */
 export function useAllGarments() {
-  const [userId, setUserId] = useState<string | null>(null);
+  const { userId, isLoading: authLoading } = useSupabaseUserId();
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setUserId(data.session?.user.id ?? null);
-    });
-  }, []);
+  const {
+    data: garments = [],
+    isLoading: queryLoading,
+    error,
+  } = useQuery({
+    queryKey: userId ? queryKeys.garments(userId) : ["garments", "none"],
+    queryFn: () => garmentService.listByUser(userId!),
+    enabled: Boolean(userId),
+  });
 
-  const { data, isLoading, error } = useQuery<Record<string, unknown>>(
-    userId
-      ? "SELECT * FROM garments WHERE user_id = ? ORDER BY created_at DESC"
-      : "SELECT * FROM garments WHERE 1 = 0",
-    userId ? [userId] : [],
-  );
-
-  const garments = useMemo(
-    () => (data ?? []).map(mapGarmentRow),
-    [data],
-  );
+  const stableGarments = useMemo(() => garments, [garments]);
 
   return {
-    garments,
-    isLoading: isLoading || userId === null,
-    error: error?.message ?? null,
+    garments: stableGarments,
+    isLoading: authLoading || queryLoading,
+    error: error instanceof Error ? error.message : null,
   };
 }
 

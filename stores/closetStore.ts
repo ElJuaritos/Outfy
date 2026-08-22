@@ -1,13 +1,12 @@
 import { create } from "zustand";
 
 import type { Garment } from "@/features/wardrobe/types";
+import type { ClosetCategoryKey } from "@/features/wardrobe/utils/garment-categories";
 
 /** Filtros de UI del clóset — no persisten datos de prendas. */
 export type ClosetFilters = {
-  tipo?: string;
-  temporada?: string;
-  estilo?: string;
-  searchQuery: string;
+  category: ClosetCategoryKey | null;
+  color: string | null;
 };
 
 type ClosetStore = {
@@ -20,10 +19,11 @@ type ClosetStore = {
 };
 
 const defaultFilters: ClosetFilters = {
-  searchQuery: "",
+  category: null,
+  color: null,
 };
 
-/** Estado local de UI del clóset (filtros y selección). Datos en PowerSync. */
+/** Estado local de UI del clóset (filtros y selección). */
 export const useClosetStore = create<ClosetStore>((set) => ({
   filters: defaultFilters,
   selectedGarmentId: null,

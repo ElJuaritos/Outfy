@@ -1,4 +1,8 @@
-/** Prenda del clóset — espeja fila PowerSync/SQLite `garments`. */
+import type { FIT_OPTIONS } from "./constants";
+
+export type GarmentFit = (typeof FIT_OPTIONS)[number]["id"];
+
+/** Prenda del clóset — espeja fila Supabase `garments`. */
 export type Garment = {
   id: string;
   userId: string;
@@ -7,14 +11,16 @@ export type Garment = {
   colores: string[];
   temporada?: string;
   estilo?: string;
+  fit?: GarmentFit;
   createdAt: string;
 };
 
-/** Payload para crear o actualizar una prenda localmente. */
+/** Payload para crear o actualizar una prenda. */
 export type GarmentInput = {
   imageUrl?: string;
   tipo?: string;
   colores?: string[];
   temporada?: string;
   estilo?: string;
+  fit?: GarmentFit;
 };

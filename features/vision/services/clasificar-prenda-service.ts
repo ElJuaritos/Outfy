@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase/client";
+import { getFunctionsErrorMessage } from "@/lib/supabase/functions-error";
 
 import type { ClasificacionPrenda } from "../types";
 
@@ -9,7 +10,7 @@ type ClassifyFunctionBody = {
   mediaType?: string;
 };
 
-/** Invoca Edge Function — nunca llama Anthropic desde el cliente. */
+/** Invoca Edge Function — nunca llama Gemini desde el cliente. */
 export async function clasificarPrenda(
   imagenBase64: string,
   mediaType = "image/jpeg",
@@ -25,7 +26,9 @@ export async function clasificarPrenda(
   );
 
   if (error) {
-    throw new Error(error.message ?? "Error al clasificar la prenda");
+    throw new Error(
+      await getFunctionsErrorMessage(error, "Error al clasificar la prenda"),
+    );
   }
 
   if (!data?.tipo || !data?.color) {

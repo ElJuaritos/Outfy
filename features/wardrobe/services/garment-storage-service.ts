@@ -14,8 +14,21 @@ export async function uploadGarmentImage(
 ): Promise<string> {
   const path = buildGarmentImagePath(userId, garmentId);
 
-  const response = await fetch(localUri);
+  let response: Response;
+  try {
+    response = await fetch(localUri);
+  } catch {
+    throw new Error("No se pudo leer la imagen del dispositivo.");
+  }
+
+  if (!response.ok) {
+    throw new Error("La imagen ya no está disponible. Elige otra foto.");
+  }
+
   const arrayBuffer = await response.arrayBuffer();
+  if (arrayBuffer.byteLength === 0) {
+    throw new Error("La imagen está vacía o corrupta.");
+  }
 
   const { error } = await supabase.storage
     .from(GARMENT_IMAGES_BUCKET)
@@ -25,7 +38,11 @@ export async function uploadGarmentImage(
     });
 
   if (error) {
-    throw new Error(error.message ?? "No se pudo subir la imagen");
+    throw new Error(
+      error.message?.includes("network")
+        ? "Sin conexión. Revisa tu internet e inténtalo de nuevo."
+        : (error.message ?? "No se pudo subir la imagen"),
+    );
   }
 
   const { data } = supabase.storage.from(GARMENT_IMAGES_BUCKET).getPublicUrl(path);
